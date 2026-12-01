@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Photo Selection — Portal Dokumentasi</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Bagian Awal: Welcome / Hero Section -->
+  <header class="hero-header">
+    <nav class="top-nav">
+      <span class="brand-badge">PBWEB • Photo Selection</span>
+      <button id="theme-toggle" class="btn-outline" type="button" aria-label="Ganti Tema">
+        Mode Gelap
+      </button>
+    </nav>
+
+    <div class="hero-content">
+      <p class="welcome-text">Selamat Datang di Portal Seleksi Dokumentasi</p>
+      <h1 id="hero-event-title" class="event-title">Selebrasi FCH 2025</h1>
+      <p class="hero-desc">
+        Pilih folder acara dan tandai foto terbaik di bawah ini untuk masuk ke tahap editing, lalu simpan pilihanmu.
+      </p>
+      <a href="#workspace" class="btn-primary">Mulai Pilih Foto ↓</a>
+    </div>
+  </header>
+
+  <!-- Area Kerja Utama -->
+  <main id="workspace" class="container">
+    <!-- Panel Konfirmasi Pilihan Foto di Bagian Atas -->
+    <section class="submission-panel top-submission-panel" aria-labelledby="form-heading">
+      <div class="panel-top-row">
+        <div>
+          <h2 id="form-heading">Konfirmasi Pilihan Foto</h2>
+          <p id="selected-summary-text" class="summary-hint">
+            Belum ada foto yang dipilih. Klik pada area teks kartu atau ikon centang untuk memilih (bisa lebih dari satu).
+          </p>
+        </div>
+        <button type="button" id="clear-selection-btn" class="btn-outline">
+          Reset Pilihan
+        </button>
+      </div>
+
+      <form id="selection-form" class="top-form-inline" novalidate>
+        <div class="form-group">
+          <label for="selector-name">Nama Pemilih <span class="required">*</span></label>
+          <input
+            type="text"
+            id="selector-name"
+            name="selectorName"
+            placeholder="Masukkan nama lengkap kamu..."
+            required
+          />
+          <small id="name-error" class="error-msg"></small>
+        </div>
+      </form>
+    </section>
+
+    <!-- Toolbar ala Google Drive -->
+    <section class="drive-toolbar" aria-label="Folder, Filter, dan Pengurutan Foto">
+      <div class="drive-header-row">
+        <!-- Dropdown Pemilih 4 Folder Google Drive -->
+        <div class="dropdown-wrapper">
+          <button type="button" id="folder-dropdown-btn" class="drive-title-btn" data-dropdown="folder-menu">
+            <span id="current-folder-label">Selebrasi FCH 2025</span> <span class="caret">▾</span>
+          </button>
+          <ul id="folder-menu" class="dropdown-menu hidden">
+            <li data-value="Selebrasi FCH 2025" class="active">📁 Selebrasi FCH 2025</li>
+            <li data-value="Arak-Arakan">📁 Arak-Arakan</li>
+            <li data-value="Malioboro at Night">📁 Malioboro at Night</li>
+            <li data-value="Foto Kita Hunting">📁 Foto Kita Hunting</li>
+          </ul>
+        </div>
+
+        <span id="selected-counter" class="counter-pill">0 foto dipilih</span>
+      </div>
+
+      <!-- Baris Filter Chips -->
+      <div class="filter-chips-bar">
+        <!-- Chip 1: Kategori -->
+        <div class="dropdown-wrapper">
+          <button type="button" class="filter-chip" data-dropdown="category-menu">
+            <span id="category-label">Kategori</span> <span class="caret">▾</span>
+          </button>
+          <ul id="category-menu" class="dropdown-menu hidden">
+            <li data-value="Semua" class="active">Semua Kategori</li>
+            <li data-value="Candid">Candid</li>
+            <li data-value="Landscape">Landscape</li>
+            <li data-value="Potret">Potret</li>
+          </ul>
+        </div>
+
+        <!-- Chip 2: Fotografer (Otomatis menyesuaikan isi folder) -->
+        <div class="dropdown-wrapper">
+          <button type="button" class="filter-chip" data-dropdown="photographer-menu">
+            <span id="photographer-label">Fotografer</span> <span class="caret">▾</span>
+          </button>
+          <ul id="photographer-menu" class="dropdown-menu hidden">
+            <li data-value="Semua" class="active">Semua Fotografer</li>
+          </ul>
+        </div>
+
+        <!-- Tombol Reset Filter -->
+        <button type="button" id="reset-filter-btn" class="text-btn hidden">
+          Hapus filter
+        </button>
+      </div>
+
+      <!-- Baris Sortir Nama ala Google Drive -->
+      <div class="sort-row">
+        <button type="button" id="sort-name-btn" class="sort-btn" data-order="asc">
+          Nama <span id="sort-arrow" class="sort-circle">↑</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Grid Galeri Foto -->
+    <section id="gallery-grid" class="gallery-grid" aria-live="polite"></section>
+  </main>
+
+  <!-- Bar Mengambang (Floating) untuk Simpan Foto & Status Terkirim -->
+  <div class="floating-save-bar">
+    <div id="status-banner" class="status-banner hidden" role="status">
+      ✅ <strong>Terkirim!</strong> Pilihan foto berhasil disimpan ke <code>localStorage</code>.
+    </div>
+    <button type="submit" form="selection-form" id="save-photo-btn" class="btn-primary floating-save-btn">
+      Simpan Foto
+    </button>
+  </div>
+
+  <!-- Modal Preview Foto (Lightbox) -->
+  <div id="preview-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modal-filename">
+    <div class="modal-card">
+      <button type="button" id="close-modal-btn" class="modal-close-btn" aria-label="Tutup Preview">✕</button>
+      <div class="modal-image-box">
+        <img id="modal-image" src="" alt="Preview Foto" />
+      </div>
+      <div class="modal-footer">
+        <div class="modal-info">
+          <h3 id="modal-filename">nama_file.jpg</h3>
+          <p id="modal-meta">Kategori • Oleh: Fotografer</p>
+        </div>
+        <button type="button" id="modal-select-btn" class="btn-primary">
+          Pilih Foto Ini
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tombol Kembali ke Atas -->
+  <button type="button" id="back-to-top-btn" class="back-to-top hidden" aria-label="Kembali ke atas" title="Kembali ke atas">
+    ↑
+  </button>
+
+  <footer class="app-footer">
+    <p>&copy; 2026 Portal Photo Selection • Praktikum Pemrograman Berbasis Web </p>
+  </footer>
+
+  <!-- Load JS Modular -->
+  <script src="js/photo-card.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
