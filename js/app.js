@@ -76,7 +76,7 @@ function initTheme() {
 }
 
 function updateThemeButton(theme) {
-  themeToggleBtn.textContent = theme === 'dark' ? '☀️ Mode Terang' : '🌙 Mode Gelap';
+  themeToggleBtn.textContent = theme === 'dark' ? 'Mode Terang' : 'Mode Gelap';
 }
 
 // 2. Muat State Tersimpan dari localStorage (Input Nama Selalu Kosong Saat Refresh)
@@ -486,7 +486,7 @@ function initFormHandling() {
     updateSelectionSummary();
 
     statusBanner.innerHTML = `
-      ✅ <strong>Terkirim!</strong> ${selectedPhotos.length} foto atas nama <strong>${selectorName}</strong> ditambahkan (Total ${historyList.length} riwayat tersimpan).
+      <strong>Terkirim!</strong> ${selectedPhotos.length} foto atas nama <strong>${selectorName}</strong> ditambahkan (Total ${historyList.length} riwayat tersimpan).
     `;
     statusBanner.classList.remove('hidden');
   });
