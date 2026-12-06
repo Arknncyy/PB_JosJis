@@ -76,11 +76,15 @@ function initTheme() {
 }
 
 function updateThemeButton(theme) {
-  themeToggleBtn.textContent = theme === 'dark' ? 'Mode Terang' : 'Mode Gelap';
+  themeToggleBtn.textContent = theme === 'dark' ? '☀️ Mode Terang' : '🌙 Mode Gelap';
 }
 
-// 2. Muat Pilihan Tersimpan dari localStorage
+// 2. Muat State Tersimpan dari localStorage (Input Nama Selalu Kosong Saat Refresh)
 function loadSavedState() {
+  // Pastikan input nama selalu kosong dan tidak terisi otomatis dari riwayat/autofill
+  selectorNameInput.setAttribute('autocomplete', 'off');
+  selectorNameInput.value = '';
+
   try {
     const savedFolder = localStorage.getItem(STORAGE_KEYS.ACTIVE_FOLDER);
     if (savedFolder) {
@@ -90,16 +94,12 @@ function loadSavedState() {
     const draftIds = JSON.parse(localStorage.getItem(STORAGE_KEYS.DRAFT_SELECTION));
     if (Array.isArray(draftIds)) {
       state.selectedIds = new Set(draftIds);
-    }
-
-    const savedSubmission = JSON.parse(localStorage.getItem(STORAGE_KEYS.FINAL_SUBMISSION));
-    if (Array.isArray(savedSubmission) && savedSubmission.length > 0) {
-      selectorNameInput.value = savedSubmission[0].selectorName || '';
-    } else if (savedSubmission && savedSubmission.selectorName) {
-      selectorNameInput.value = savedSubmission.selectorName;
+    } else {
+      state.selectedIds.clear();
     }
   } catch (err) {
     console.warn('Gagal membaca data dari localStorage:', err);
+    state.selectedIds.clear();
   }
 }
 
@@ -112,6 +112,11 @@ async function fetchPhotos() {
     }
     const data = await response.json();
     state.allPhotos = data;
+
+    // Bersihkan ID terpilih yang tidak valid / tidak ada di photos.json
+    const validIds = new Set(data.map((p) => p.id));
+    state.selectedIds = new Set([...state.selectedIds].filter((id) => validIds.has(id)));
+    localStorage.setItem(STORAGE_KEYS.DRAFT_SELECTION, JSON.stringify([...state.selectedIds]));
 
     const availableEvents = [...new Set(data.map((p) => p.event))];
     if (availableEvents.length > 0 && !availableEvents.includes(state.activeEvent)) {
@@ -415,7 +420,7 @@ function updateResetButtonVisibility() {
   resetFilterBtn.classList.toggle('hidden', !hasActiveFilter);
 }
 
-// 10. Validasi Form & Simpan Riwayat Pilihan ke localStorage (Menambah, Tidak Menimpa)
+// 10. Validasi Form & Simpan Riwayat Pilihan ke localStorage
 function initFormHandling() {
   selectionForm.addEventListener('submit', (e) => {
     e.preventDefault();
@@ -473,25 +478,31 @@ function initFormHandling() {
     historyList.unshift(newEntry);
     localStorage.setItem(STORAGE_KEYS.FINAL_SUBMISSION, JSON.stringify(historyList));
 
-    // Reset pilihan aktif agar siap memilih lagi tanpa menghapus riwayat tersimpan
+    // Reset pilihan aktif & kosongkan nama agar bersih untuk pemilih berikutnya
     state.selectedIds.clear();
-    localStorage.removeItem(STORAGE_KEYS.DRAFT_SELECTION);
+    localStorage.setItem(STORAGE_KEYS.DRAFT_SELECTION, JSON.stringify([]));
     selectorNameInput.value = '';
     renderGallery();
     updateSelectionSummary();
 
     statusBanner.innerHTML = `
-      <strong>Terkirim!</strong> ${selectedPhotos.length} foto atas nama <strong>${selectorName}</strong> ditambahkan.
+      ✅ <strong>Terkirim!</strong> ${selectedPhotos.length} foto atas nama <strong>${selectorName}</strong> ditambahkan (Total ${historyList.length} riwayat tersimpan).
     `;
     statusBanner.classList.remove('hidden');
   });
 
-  // Tombol Reset Pilihan hanya membatalkan centang foto aktif (riwayat tetap aman)
+  // Tombol Reset Pilihan: bersihkan seluruh pilihan aktif secara total & sinkronkan tampilan
   clearSelectionBtn.addEventListener('click', () => {
     state.selectedIds.clear();
-    localStorage.removeItem(STORAGE_KEYS.DRAFT_SELECTION);
+    localStorage.setItem(STORAGE_KEYS.DRAFT_SELECTION, JSON.stringify([]));
     nameError.textContent = '';
     statusBanner.classList.add('hidden');
+
+    // Hapus atribut selected pada semua kartu yang sedang tampil
+    galleryGrid.querySelectorAll('photo-card[selected]').forEach((card) => {
+      card.removeAttribute('selected');
+    });
+
     renderGallery();
     updateSelectionSummary();
   });
