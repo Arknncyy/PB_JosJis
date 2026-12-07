@@ -81,7 +81,6 @@ function updateThemeButton(theme) {
 
 // 2. Muat State Tersimpan dari localStorage (Input Nama Selalu Kosong Saat Refresh)
 function loadSavedState() {
-  // Pastikan input nama selalu kosong dan tidak terisi otomatis dari riwayat/autofill
   selectorNameInput.setAttribute('autocomplete', 'off');
   selectorNameInput.value = '';
 
@@ -421,6 +420,8 @@ function updateResetButtonVisibility() {
 }
 
 // 10. Validasi Form & Simpan Riwayat Pilihan ke localStorage
+let statusBannerTimer = null;
+
 function initFormHandling() {
   selectionForm.addEventListener('submit', (e) => {
     e.preventDefault();
@@ -485,20 +486,26 @@ function initFormHandling() {
     renderGallery();
     updateSelectionSummary();
 
+    // Tampilkan notifikasi tanpa total riwayat & hilangkan otomatis setelah 3 detik
     statusBanner.innerHTML = `
-      <strong>Terkirim!</strong> ${selectedPhotos.length} foto atas nama <strong>${selectorName}</strong> ditambahkan (Total ${historyList.length} riwayat tersimpan).
+      <strong>Terkirim!</strong> ${selectedPhotos.length} foto atas nama <strong>${selectorName}</strong> berhasil disimpan.
     `;
     statusBanner.classList.remove('hidden');
+
+    clearTimeout(statusBannerTimer);
+    statusBannerTimer = setTimeout(() => {
+      statusBanner.classList.add('hidden');
+    }, 3000);
   });
 
-  // Tombol Reset Pilihan: bersihkan seluruh pilihan aktif secara total & sinkronkan tampilan
+  // Tombol Reset Pilihan
   clearSelectionBtn.addEventListener('click', () => {
     state.selectedIds.clear();
     localStorage.setItem(STORAGE_KEYS.DRAFT_SELECTION, JSON.stringify([]));
     nameError.textContent = '';
+    clearTimeout(statusBannerTimer);
     statusBanner.classList.add('hidden');
 
-    // Hapus atribut selected pada semua kartu yang sedang tampil
     galleryGrid.querySelectorAll('photo-card[selected]').forEach((card) => {
       card.removeAttribute('selected');
     });
