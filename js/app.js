@@ -435,8 +435,8 @@ function initFormHandling() {
       return;
     }
 
-    if (selectorName.length < 3) {
-      nameError.textContent = 'Nama pemilih minimal 3 karakter.';
+    if (selectorName.length < 5) {
+      nameError.textContent = 'Nama pemilih minimal 5 karakter.';
       selectorNameInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
       selectorNameInput.focus();
       return;
