@@ -12,9 +12,17 @@
   <header class="hero-header">
     <nav class="top-nav">
       <span class="brand-badge">PBWEB • Photo Selection</span>
-      <button id="theme-toggle" class="btn-outline" type="button" aria-label="Ganti Tema">
-        Mode Gelap
-      </button>
+      <div style="display: flex; align-items: center; gap: 0.6rem;">
+        <!-- [FITUR 0] Info Sesi Login & Tombol Logout (terhubung dengan js/auth.js) -->
+        <span id="logged-user-badge" style="font-size: 0.85rem; font-weight: 600;"></span>
+        <!-- [FITUR 12] Tombol Ganti Mode Gelap / Terang -->
+        <button id="theme-toggle" class="btn-outline" type="button" aria-label="Ganti Tema">
+          Mode Gelap
+        </button>
+        <button id="logout-btn" class="btn-outline" type="button" style="color: #dc2626; border-color: #dc2626;">
+          Keluar
+        </button>
+      </div>
     </nav>
 
     <div class="hero-content">
@@ -34,15 +42,18 @@
       <div class="panel-top-row">
         <div>
           <h2 id="form-heading">Konfirmasi Pilihan Foto</h2>
+          <!-- [FITUR 6] Ringkasan Foto Terpilih -->
           <p id="selected-summary-text" class="summary-hint">
             Belum ada foto yang dipilih. Klik pada area teks kartu atau ikon centang untuk memilih (bisa lebih dari satu).
           </p>
         </div>
+        <!-- [FITUR 11] Tombol Reset Pilihan -->
         <button type="button" id="clear-selection-btn" class="btn-outline">
           Reset Pilihan
         </button>
       </div>
 
+      <!-- [FITUR 8] Validasi Form Input Nama Pemilih (minlength=5, maxlength=50) -->
       <form id="selection-form" class="top-form-inline" novalidate>
         <div class="form-group">
           <label for="selector-name">Nama Pemilih <span class="required">*</span></label>
@@ -64,7 +75,7 @@
     <!-- Toolbar ala Google Drive -->
     <section class="drive-toolbar" aria-label="Folder, Filter, dan Pengurutan Foto">
       <div class="drive-header-row">
-        <!-- Dropdown Pemilih 4 Folder Google Drive -->
+        <!-- [FITUR 1] Dropdown Pemilih 4 Folder Google Drive -->
         <div class="dropdown-wrapper">
           <button type="button" id="folder-dropdown-btn" class="drive-title-btn" data-dropdown="folder-menu">
             <span id="current-folder-label">Selebrasi FCH 2025</span> <span class="caret">▾</span>
@@ -77,12 +88,13 @@
           </ul>
         </div>
 
+        <!-- [FITUR 6] Lencana Penghitung Foto Terpilih -->
         <span id="selected-counter" class="counter-pill">0 foto dipilih</span>
       </div>
 
       <!-- Baris Filter Chips -->
       <div class="filter-chips-bar">
-        <!-- Chip 1: Kategori -->
+        <!-- [FITUR 2] Filter Kategori -->
         <div class="dropdown-wrapper">
           <button type="button" class="filter-chip" data-dropdown="category-menu">
             <span id="category-label">Kategori</span> <span class="caret">▾</span>
@@ -95,7 +107,7 @@
           </ul>
         </div>
 
-        <!-- Chip 2: Fotografer (Otomatis menyesuaikan isi folder) -->
+        <!-- [FITUR 3] Filter Fotografer Dinamis (Otomatis menyesuaikan isi folder) -->
         <div class="dropdown-wrapper">
           <button type="button" class="filter-chip" data-dropdown="photographer-menu">
             <span id="photographer-label">Fotografer</span> <span class="caret">▾</span>
@@ -105,13 +117,13 @@
           </ul>
         </div>
 
-        <!-- Tombol Reset Filter -->
+        <!-- [FITUR 4] Tombol Hapus Filter -->
         <button type="button" id="reset-filter-btn" class="text-btn hidden">
           Hapus filter
         </button>
       </div>
 
-      <!-- Baris Sortir Nama ala Google Drive -->
+      <!-- [FITUR 5] Baris Sortir Nama ala Google Drive -->
       <div class="sort-row">
         <button type="button" id="sort-name-btn" class="sort-btn" data-order="asc">
           Nama <span id="sort-arrow" class="sort-circle">↑</span>
@@ -119,21 +131,21 @@
       </div>
     </section>
 
-    <!-- Grid Galeri Foto -->
+    <!-- Grid Galeri Foto (Diisi elemen <photo-card> oleh renderGallery()) -->
     <section id="gallery-grid" class="gallery-grid" aria-live="polite"></section>
   </main>
 
-  <!-- Bar Mengambang (Floating) untuk Simpan Foto & Status Terkirim -->
+  <!-- [FITUR 13] Bilah Simpan Mengambang (Floating Save Bar) & Status Terkirim -->
   <div class="floating-save-bar">
     <div id="status-banner" class="status-banner hidden" role="status">
-      ✅ <strong>Terkirim!</strong> Pilihan foto berhasil disimpan ke <code>localStorage</code>.
+      ✅ <strong>Terkirim!</strong> Pilihan foto berhasil disimpan.
     </div>
     <button type="submit" form="selection-form" id="save-photo-btn" class="btn-primary floating-save-btn">
       Simpan Foto
     </button>
   </div>
 
-  <!-- Modal Preview Foto (Lightbox) -->
+  <!-- [FITUR 7] Modal Preview Foto (Lightbox) -->
   <div id="preview-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modal-filename">
     <div class="modal-card">
       <button type="button" id="close-modal-btn" class="modal-close-btn" aria-label="Tutup Preview">✕</button>
@@ -152,7 +164,7 @@
     </div>
   </div>
 
-  <!-- Tombol Kembali ke Atas -->
+  <!-- [FITUR 13] Tombol Kembali ke Atas (Back to Top) -->
   <button type="button" id="back-to-top-btn" class="back-to-top hidden" aria-label="Kembali ke atas" title="Kembali ke atas">
     ↑
   </button>
@@ -161,7 +173,8 @@
     <p>&copy; 2026 Portal Photo Selection • Praktikum Pemrograman Berbasis Web </p>
   </footer>
 
-  <!-- Load JS Modular -->
+  <!-- Load JS Modular (Proteksi Login -> Komponen Kartu -> Logika Utama) -->
+  <script src="js/auth.js"></script>
   <script src="js/photo-card.js"></script>
   <script src="js/app.js"></script>
 </body>

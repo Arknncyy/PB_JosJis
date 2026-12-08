@@ -47,7 +47,9 @@ const modalMeta = document.getElementById('modal-meta');
 const modalSelectBtn = document.getElementById('modal-select-btn');
 const backToTopBtn = document.getElementById('back-to-top-btn');
 
-// 1. Inisialisasi Tema (Dark / Light Mode) + Shortcut Keyboard 'D'
+// ============================================================================
+// [FITUR 12] MODE GELAP / TERANG (Dark/Light Mode + Shortcut Keyboard 'D')
+// ============================================================================
 function toggleDarkMode() {
   const current = document.documentElement.getAttribute('data-theme');
   const next = current === 'dark' ? 'light' : 'dark';
@@ -70,6 +72,7 @@ function initTheme() {
     if (e.key === 'd' || e.key === 'D') {
       toggleDarkMode();
     } else if (e.key === 'Escape' && !previewModal.classList.contains('hidden')) {
+      // [FITUR 7] Tutup Lightbox dengan tombol Escape
       closePreviewModal();
     }
   });
@@ -79,7 +82,9 @@ function updateThemeButton(theme) {
   themeToggleBtn.textContent = theme === 'dark' ? 'Mode Terang' : 'Mode Gelap';
 }
 
-// 2. Muat State Tersimpan dari localStorage (Input Nama Selalu Kosong Saat Refresh)
+// ============================================================================
+// [FITUR 10] DRAF TERSIMPAN — Membaca state folder & pilihan dari localStorage
+// ============================================================================
 function loadSavedState() {
   selectorNameInput.setAttribute('autocomplete', 'off');
   selectorNameInput.value = '';
@@ -90,6 +95,7 @@ function loadSavedState() {
       state.activeEvent = savedFolder;
     }
 
+    // Membaca draf pilihan foto dari kunci 'fkh_selected_ids'
     const draftIds = JSON.parse(localStorage.getItem(STORAGE_KEYS.DRAFT_SELECTION));
     if (Array.isArray(draftIds)) {
       state.selectedIds = new Set(draftIds);
@@ -102,7 +108,9 @@ function loadSavedState() {
   }
 }
 
-// 3. Ambil Data Foto dari photos.json menggunakan Fetch API
+// ============================================================================
+// [FITUR 10 & 14] AMBIL DATA JSON (Fetch API) & PENANGANAN KEGAGALAN
+// ============================================================================
 async function fetchPhotos() {
   try {
     const response = await fetch('photos.json');
@@ -112,7 +120,7 @@ async function fetchPhotos() {
     const data = await response.json();
     state.allPhotos = data;
 
-    // Bersihkan ID terpilih yang tidak valid / tidak ada di photos.json
+    // [FITUR 10] Bersihkan ID draf yang tidak valid / tidak ada di photos.json
     const validIds = new Set(data.map((p) => p.id));
     state.selectedIds = new Set([...state.selectedIds].filter((id) => validIds.has(id)));
     localStorage.setItem(STORAGE_KEYS.DRAFT_SELECTION, JSON.stringify([...state.selectedIds]));
@@ -127,6 +135,7 @@ async function fetchPhotos() {
     renderGallery();
     updateSelectionSummary();
   } catch (error) {
+    // [FITUR 14] Penanganan kegagalan jika photos.json gagal dimuat (bukan Live Server)
     console.error('Gagal memuat photos.json:', error);
     galleryGrid.innerHTML = `
       <p style="grid-column: 1 / -1; color: var(--danger-color);">
@@ -136,7 +145,9 @@ async function fetchPhotos() {
   }
 }
 
-// Sinkronkan tampilan judul folder & isi dropdown fotografer
+// ============================================================================
+// [FITUR 1] SINKRONISASI UI FOLDER ACARA
+// ============================================================================
 function syncFolderUI() {
   heroEventTitle.textContent = state.activeEvent;
   currentFolderLabel.textContent = state.activeEvent;
@@ -146,6 +157,9 @@ function syncFolderUI() {
   });
 }
 
+// ============================================================================
+// [FITUR 3] FILTER FOTOGRAFER DINAMIS (Mengisi opsi sesuai folder aktif)
+// ============================================================================
 function populatePhotographerFilter() {
   const folderPhotos = state.allPhotos.filter((p) => p.event === state.activeEvent);
   const photographers = [...new Set(folderPhotos.map((p) => p.photographer))].sort();
@@ -168,7 +182,9 @@ function populatePhotographerFilter() {
   });
 }
 
-// 4. Filter & Urutkan Foto berdasarkan Folder Aktif
+// ============================================================================
+// [FITUR 2, 3, 5] FILTER KATEGORI/FOTOGRAFER & URUTKAN NAMA FILE (numeric: true)
+// ============================================================================
 function getFilteredAndSortedPhotos() {
   return state.allPhotos
     .filter((photo) => {
@@ -180,6 +196,7 @@ function getFilteredAndSortedPhotos() {
       return matchEvent && matchCategory && matchPhotographer;
     })
     .sort((a, b) => {
+      // [FITUR 5] Urutkan nama file secara natural/numerik
       const comparison = a.filename.localeCompare(b.filename, undefined, {
         numeric: true,
         sensitivity: 'base'
@@ -188,11 +205,14 @@ function getFilteredAndSortedPhotos() {
     });
 }
 
-// 5. Render Kartu Foto ke Galeri
+// ============================================================================
+// [FITUR 14] RENDER GALERI KARTU FOTO & PESAN "TIDAK ADA FOTO"
+// ============================================================================
 function renderGallery() {
   const photos = getFilteredAndSortedPhotos();
   galleryGrid.innerHTML = '';
 
+  // [FITUR 14] Pesan jika hasil filter kosong
   if (photos.length === 0) {
     galleryGrid.innerHTML = `
       <p style="grid-column: 1 / -1; color: var(--text-secondary);">
@@ -217,7 +237,9 @@ function renderGallery() {
   galleryGrid.appendChild(fragment);
 }
 
-// 6. Helper Toggle Pilih Foto
+// ============================================================================
+// [FITUR 6 & 10] PILIH BANYAK FOTO & SIMPAN DRAF OTOMATIS KE localStorage
+// ============================================================================
 function togglePhotoSelection(photoId) {
   const cardEl = galleryGrid.querySelector(`photo-card[data-id="${photoId}"]`);
 
@@ -229,6 +251,7 @@ function togglePhotoSelection(photoId) {
     if (cardEl) cardEl.setAttribute('selected', '');
   }
 
+  // [FITUR 10] Simpan draf ke localStorage dengan kunci 'fkh_selected_ids'
   localStorage.setItem(
     STORAGE_KEYS.DRAFT_SELECTION,
     JSON.stringify([...state.selectedIds])
@@ -239,11 +262,14 @@ function togglePhotoSelection(photoId) {
   updateModalSelectButton();
 }
 
+// Dengarkan CustomEvent 'toggle-select' dari komponen <photo-card>
 galleryGrid.addEventListener('toggle-select', (e) => {
   togglePhotoSelection(e.detail.photo.id);
 });
 
-// 7. Modal Preview Foto (Perbesar + Tombol Silang)
+// ============================================================================
+// [FITUR 7] LIGHTBOX (Modal Preview Foto Besar + Pilih dari Modal)
+// ============================================================================
 galleryGrid.addEventListener('preview-photo', (e) => {
   openPreviewModal(e.detail.photo);
 });
@@ -292,7 +318,9 @@ function initPreviewModal() {
   });
 }
 
-// 8. Tombol Kembali ke Atas
+// ============================================================================
+// [FITUR 13] TOMBOL KEMBALI KE ATAS (Muncul saat scrollY > 350)
+// ============================================================================
 function initBackToTop() {
   window.addEventListener('scroll', () => {
     if (window.scrollY > 350) {
@@ -307,6 +335,9 @@ function initBackToTop() {
   });
 }
 
+// ============================================================================
+// [FITUR 6] UPDATE PENGHITUNG & RINGKASAN FOTO TERPILIH
+// ============================================================================
 function updateSelectionSummary() {
   const count = state.selectedIds.size;
   selectedCounter.textContent = `${count} foto dipilih`;
@@ -326,7 +357,9 @@ function updateSelectionSummary() {
   `;
 }
 
-// 9. Kontrol Dropdown Folder, Filter Chips & Sortir ala Google Drive
+// ============================================================================
+// [FITUR 1, 2, 4, 5] KONTROL TOOLBAR GOOGLE DRIVE (Folder, Kategori, Hapus Filter, Sortir)
+// ============================================================================
 function initDriveToolbar() {
   const dropdownTriggers = document.querySelectorAll('[data-dropdown]');
   const dropdownMenus = document.querySelectorAll('.dropdown-menu');
@@ -349,7 +382,7 @@ function initDriveToolbar() {
     dropdownMenus.forEach((menu) => menu.classList.add('hidden'));
   });
 
-  // Pindah Folder Acara
+  // [FITUR 1] Pindah Folder Acara & simpan ke localStorage
   document.querySelectorAll('#folder-menu li').forEach((item) => {
     item.addEventListener('click', () => {
       state.activeEvent = item.getAttribute('data-value');
@@ -367,7 +400,7 @@ function initDriveToolbar() {
     });
   });
 
-  // Filter Kategori
+  // [FITUR 2] Filter Kategori
   document.querySelectorAll('#category-menu li').forEach((item) => {
     item.addEventListener('click', () => {
       state.category = item.getAttribute('data-value');
@@ -377,7 +410,7 @@ function initDriveToolbar() {
     });
   });
 
-  // Reset Filter
+  // [FITUR 4] Reset / Hapus Filter
   resetFilterBtn.addEventListener('click', () => {
     state.category = 'Semua';
     state.photographer = 'Semua';
@@ -387,7 +420,7 @@ function initDriveToolbar() {
     renderGallery();
   });
 
-  // Sortir Nama (↑ / ↓)
+  // [FITUR 5] Sortir Nama (↑ / ↓)
   sortNameBtn.addEventListener('click', () => {
     state.sortOrder = state.sortOrder === 'asc' ? 'desc' : 'asc';
     sortNameBtn.setAttribute('data-order', state.sortOrder);
@@ -414,12 +447,15 @@ function updateDropdownUI(menuId, labelId, defaultText, selectedValue) {
   }
 }
 
+// [FITUR 4] Tampilkan/sembunyikan tombol Hapus Filter
 function updateResetButtonVisibility() {
   const hasActiveFilter = state.category !== 'Semua' || state.photographer !== 'Semua';
   resetFilterBtn.classList.toggle('hidden', !hasActiveFilter);
 }
 
-// 10. Validasi Form & Simpan Riwayat Pilihan ke localStorage
+// ============================================================================
+// [FITUR 8, 9, 11] VALIDASI FORM, SIMPAN RIWAYAT (unshift), & RESET PILIHAN
+// ============================================================================
 let statusBannerTimer = null;
 
 function initFormHandling() {
@@ -429,6 +465,7 @@ function initFormHandling() {
 
     const selectorName = selectorNameInput.value.trim();
 
+    // [FITUR 8] Validasi form wajib diisi & minimal 5 karakter
     if (!selectorName) {
       nameError.textContent = 'Nama pemilih wajib diisi sebelum menyimpan foto.';
       selectorNameInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -449,6 +486,7 @@ function initFormHandling() {
       return;
     }
 
+    // [FITUR 9] Simpan riwayat dengan ID 'SUB-' + Date.now() dan unshift() di paling depan
     const selectedPhotos = state.allPhotos.filter((p) => state.selectedIds.has(p.id));
     const newEntry = {
       submissionId: 'SUB-' + Date.now(),
@@ -479,14 +517,14 @@ function initFormHandling() {
     historyList.unshift(newEntry);
     localStorage.setItem(STORAGE_KEYS.FINAL_SUBMISSION, JSON.stringify(historyList));
 
-    // Reset pilihan aktif & kosongkan nama agar bersih untuk pemilih berikutnya
+    // Bersihkan pilihan aktif & input nama untuk pemilih berikutnya
     state.selectedIds.clear();
     localStorage.setItem(STORAGE_KEYS.DRAFT_SELECTION, JSON.stringify([]));
     selectorNameInput.value = '';
     renderGallery();
     updateSelectionSummary();
 
-    // Tampilkan notifikasi tanpa total riwayat & hilangkan otomatis setelah 3 detik
+    // Tampilkan notifikasi tersimpan sementara (hilang otomatis dalam 3 detik)
     statusBanner.innerHTML = `
       <strong>Terkirim!</strong> ${selectedPhotos.length} foto atas nama <strong>${selectorName}</strong> berhasil disimpan.
     `;
@@ -498,7 +536,7 @@ function initFormHandling() {
     }, 3000);
   });
 
-  // Tombol Reset Pilihan
+  // [FITUR 11] Tombol Reset Pilihan
   clearSelectionBtn.addEventListener('click', () => {
     state.selectedIds.clear();
     localStorage.setItem(STORAGE_KEYS.DRAFT_SELECTION, JSON.stringify([]));
@@ -515,7 +553,9 @@ function initFormHandling() {
   });
 }
 
-// Jalankan aplikasi saat DOM siap
+// ============================================================================
+// TITIK AWAL PROGRAM (DOMContentLoaded)
+// ============================================================================
 document.addEventListener('DOMContentLoaded', () => {
   initTheme();
   loadSavedState();
